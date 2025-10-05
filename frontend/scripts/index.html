@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Impactor-2025: NASA Challenge Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: rgb(18, 24, 34);
+            color: #e5e7eb;
+            line-height: 1.5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .header .subtitle {
+            font-size: 14px;
+            color: #9ca3af;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 380px 1fr;
+            }
+        }
+
+        .panel {
+            background: #1f2937;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .panel h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #374151;
+            color: white;
+        }
+
+        .panel h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 15px 0 10px 0;
+            color: #60a5fa;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        .control-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #d1d5db;
+            font-size: 14px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            background: #374151;
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #3b82f6;
+            border: 2px solid #1e40af;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            background: #3b82f6;
+            border: 2px solid #1e40af;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+        }
+
+        input[type="range"]::-moz-range-track {
+            background: #374151;
+            border: none;
+            height: 6px;
+            border-radius: 3px;
+        }
+
+        input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            background: #374151;
+            border: 1px solid #4b5563;
+            border-radius: 6px;
+            color: white;
+            font-size: 14px;
+        }
+
+        .value-display {
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            color: #60a5fa;
+            margin-top: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            background: rgba(59, 130, 246, 0.1);
+            padding: 6px 10px;
+            border-radius: 6px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px;
+            background: #4b5563;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background: #6b7280;
+        }
+
+        .btn.active {
+            background: #3b82f6;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: #16a34a;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #15803d;
+        }
+
+        .btn-secondary {
+            background: #3b82f6;
+        }
+
+        .btn-secondary:hover {
+            background: #2563eb;
+        }
+
+        .btn-export {
+            background: #f59e0b;
+        }
+
+        .btn-export:hover {
+            background: #d97706;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .results-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #374151;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .results-content {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .results-content p {
+            margin-bottom: 8px;
+        }
+
+        .success { color: #4ade80; font-weight: 600; }
+        .error { color: #f87171; font-weight: 600; }
+        .warning { color: #fbbf24; }
+        .info { color: #60a5fa; }
+
+        .torino-scale {
+            display: flex;
+            gap: 5px;
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 6px;
+        }
+
+        .torino-box {
+            flex: 1;
+            height: 40px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .torino-box:hover {
+            transform: scale(1.05);
+        }
+
+        .torino-0 { background: #6b7280; }
+        .torino-1 { background: #10b981; }
+        .torino-2-4 { background: #fbbf24; }
+        .torino-5-7 { background: #f97316; }
+        .torino-8-10 { background: #dc2626; }
+
+        .viz-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .viz-panel {
+            background: #1f2937;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .viz-panel h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: white;
+        }
+
+        #map {
+            width: 100%;
+            height: 400px;
+            border-radius: 8px;
+            border: 1px solid #374151;
+        }
+
+        .three-container {
+            width: 100%;
+            height: 400px;
+            border-radius: 8px;
+            border: 1px solid #374151;
+            position: relative;
+        }
+
+        #three-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            color: #fbbf24;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .collapsible {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .collapsible::before {
+            content: '▼ ';
+            display: inline-block;
+            transition: transform 0.2s;
+        }
+
+        .collapsible.collapsed::before {
+            transform: rotate(-90deg);
+        }
+
+        .collapsible-content {
+            max-height: 1000px;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .collapsible-content.hidden {
+            max-height: 0;
+        }
+
+        .historical-card {
+            background: rgba(0,0,0,0.3);
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border-left: 3px solid #f97316;
+        }
+
+        .historical-card h4 {
+            color: #f97316;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .historical-card p {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🚀 Impactor-2025: NASA Challenge Edition</h1>
+            <p class="subtitle">Advanced Asteroid Impact Simulation & Risk Assessment</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- LEFT PANEL: Controls -->
+            <div class="panel">
+                <h2>Simulation Parameters</h2>
+                
+                <!-- Basic Parameters -->
+                <div class="control-group">
+                    <label for="diameter">Asteroid Diameter (m)</label>
+                    <input id="diameter" type="range" min="10" max="1000" value="200">
+                    <div class="value-display" id="diameter-value">200 m</div>
+                </div>
+
+                <div class="control-group">
+                    <label for="density">Asteroid Density (kg/m³)</label>
+                    <input id="density" type="range" min="1000" max="8000" value="3000" step="100">
+                    <div class="value-display" id="density-value">3000 kg/m³</div>
+                </div>
+
+                <div class="control-group">
+                    <label for="velocity">Impact Velocity (km/s)</label>
+                    <input id="velocity" type="range" min="11" max="72" value="25">
+                    <div class="value-display" id="velocity-value">25 km/s</div>
+                </div>
+
+                <div class="control-group">
+                    <label for="angle">Impact Angle (degrees from vertical)</label>
+                    <input id="angle" type="range" min="0" max="90" value="45">
+                    <div class="value-display" id="angle-value">45°</div>
+                </div>
+
+                <!-- NASA Challenge Parameters -->
+                <h3 class="collapsible">Advanced Parameters</h3>
+                <div class="collapsible-content">
+                    <div class="control-group">
+                        <label for="time-to-impact">Time Until Impact (days)</label>
+                        <input id="time-to-impact" type="number" min="1" max="3650" value="730">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="impact-probability">Impact Probability (0-1)</label>
+                        <input id="impact-probability" type="number" min="0" max="1" step="0.01" value="0.15">
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="include-orbit">
+                        <label for="include-orbit">Include Orbital Trajectory</label>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="include-deflection">
+                        <label for="include-deflection">Analyze Deflection Strategies</label>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="reduction-strategy">
+                        <label for="reduction-strategy">Apply Simple Mitigation (Legacy)</label>
+                    </div>
+                </div>
+
+                <!-- Impact Location -->
+                <h3>Impact Location</h3>
+                <div class="control-group">
+                    <label>Latitude</label>
+                    <input id="latitude" type="number" min="-90" max="90" step="0.0001" value="41.0082">
+                </div>
+                <div class="control-group">
+                    <label>Longitude</label>
+                    <input id="longitude" type="number" min="-180" max="180" step="0.0001" value="28.9784">
+                </div>
+                <p style="font-size: 12px; color: #9ca3af; margin-top: 5px;">
+                    Or click on map to select location
+                </p>
+
+                <!-- Action Buttons -->
+                <button id="simulate-btn" class="btn-primary">🎯 Run Simulation</button>
+                
+                <div class="button-group" style="margin-top: 10px;">
+                    <button id="compare-btn" class="btn btn-secondary">Compare Scenarios</button>
+                    <button id="export-btn" class="btn btn-export">Export Results</button>
+                </div>
+
+                <!-- Results Section -->
+                <div class="results-section">
+                    <h2>Results</h2>
+                    <div id="results" class="results-content">
+                        <p class="warning">Select impact location and run simulation</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: Visualizations -->
+            <div class="viz-grid">
+                <!-- Map -->
+                <div class="viz-panel">
+                    <h3>🗺️ Impact Zone (Click to select location)</h3>
+                    <div id="map"></div>
+                </div>
+
+                <!-- 3D Trajectory -->
+                <div class="viz-panel">
+                    <h3>🌍 3D Trajectory Visualization</h3>
+                    <div class="three-container">
+                        <canvas id="three-canvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Risk Assessment -->
+                <div class="viz-panel" id="risk-panel" style="display: none;">
+                    <h3>⚠️ Torino Scale Risk Assessment</h3>
+                    <div id="torino-display" class="torino-scale">
+                        <div class="torino-box torino-0">0</div>
+                        <div class="torino-box torino-1">1</div>
+                        <div class="torino-box torino-2-4">2-4</div>
+                        <div class="torino-box torino-5-7">5-7</div>
+                        <div class="torino-box torino-8-10">8-10</div>
+                    </div>
+                    <div id="risk-details" style="margin-top: 10px; font-size: 13px;"></div>
+                </div>
+
+                <!-- Historical Comparison -->
+                <div class="viz-panel" id="historical-panel" style="display: none;">
+                    <h3>📜 Historical Impact Comparison</h3>
+                    <div id="historical-content"></div>
+                </div>
+
+                <!-- Deflection Strategies -->
+                <div class="viz-panel" id="deflection-panel" style="display: none;">
+                    <h3>🛡️ Deflection Strategy Analysis</h3>
+                    <div id="deflection-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
