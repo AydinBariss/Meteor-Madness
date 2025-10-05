@@ -140,4 +140,4 @@ Aydin Baris AKBULUT: [Lead Developer, Simulation Engineer]
 
 Sudenur EVES: [Frontend/UI Design & Integration]
 
-Nadire CAPKİN: [Backend/Scientific Modeling & Testing]
+Nadire CAPKIN: [Backend/Scientific Modeling & Testing]
